@@ -22,12 +22,15 @@ jobs:
       matrix:
         os: [[self-hosted, linux, x64], [self-hosted, windows, x64]]
         racket-version: ["9.0", "9.3"]
-        # Fast PR feedback: latest Racket everywhere, legacy 9.0 only on Linux
-        # and macOS. Every main push still exercises the full 3 x 2 matrix.
+        # Fast PR feedback: legacy Racket 9.0 only on Linux and macOS;
+        # every main push still exercises the full 2 x 2 matrix.
+        exclude: ${{ fromJSON(github.event_name == 'pull_request' && '[{"os":["self-hosted","windows","x64"],"racket-version":"9.0"}]' || '[]') }}
     runs-on: ${{ matrix.os }}
-    if: ${{ !(github.event_name == 'pull_request' && ((contains(matrix.os, 'windows'))) && matrix.racket-version == '9.0') }}
     steps:
       - uses: actions/checkout@v7
+      - name: Use the Racket preinstalled on the shared runner
+        shell: bash
+        run: echo "$HOME/tools/racket-${{ matrix.racket-version }}/bin" >> "$GITHUB_PATH"
       - name: Install package
         run: raco pkg install --auto --no-docs --name foreman "${{ github.workspace }}"
       - name: Compile
@@ -73,6 +76,9 @@ jobs:
     runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v7
+      - name: Use the Racket preinstalled on the shared runner
+        shell: bash
+        run: echo "$HOME/tools/racket-9.3/bin" >> "$GITHUB_PATH"
       - name: Install package with documentation
         run: raco pkg install --auto --name foreman "${{ github.workspace }}"
       - name: Check declared package dependencies
