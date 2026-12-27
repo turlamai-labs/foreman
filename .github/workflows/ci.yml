@@ -31,6 +31,14 @@ jobs:
       - name: Use the Racket preinstalled on the shared runner
         shell: bash
         run: echo "$HOME/tools/racket-${{ matrix.racket-version }}/bin" >> "$GITHUB_PATH"
+      # The runner's Racket installation persists between jobs; drop the package
+      # of an earlier run so the current sources are installed fresh.
+      - name: Remove package left by an earlier run
+        shell: bash
+        run: |
+          for scope in installation user; do
+            raco pkg uninstall --force --batch --no-setup --scope "$scope" foreman 2>/dev/null || true
+          done
       - name: Install package
         run: raco pkg install --auto --no-docs --name foreman "${{ github.workspace }}"
       - name: Compile
@@ -79,6 +87,12 @@ jobs:
       - name: Use the Racket preinstalled on the shared runner
         shell: bash
         run: echo "$HOME/tools/racket-9.3/bin" >> "$GITHUB_PATH"
+      - name: Remove package left by an earlier run
+        shell: bash
+        run: |
+          for scope in installation user; do
+            raco pkg uninstall --force --batch --no-setup --scope "$scope" foreman 2>/dev/null || true
+          done
       - name: Install package with documentation
         run: raco pkg install --auto --name foreman "${{ github.workspace }}"
       - name: Check declared package dependencies
